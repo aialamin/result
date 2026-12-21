@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>পরীক্ষার ফলাফল ক্যালকুলেটর</title>
+<meta name="claude:search" content="বাংলা স্কুল ফলাফল শিট। এক গ্রিডে সব শিক্ষার্থীর মাসিক, সেমিস্টার ও বার্ষিক পরীক্ষার নম্বর লিখে সর্বমোট (১০%+১০%+১০%+৭০%) ও মেধাক্রম বের করা যায়। শ্রেণি, শাখা, মাস, সাল ও তারিখসহ শিরোনাম থাকে; প্রতিটি পরীক্ষার ক্লাস ফলাফল এক্সেলে ডাউনলোড করা যায়।">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{
+  --bg:#f3f6fb;--surface:#fff;--surface-soft:#f7f9fd;--text:#172033;
+  --muted:#64748b;--border:#dce4ef;--primary:#2457d6;--primary-soft:#eaf0ff;
+  --success:#087f5b;--danger:#c62828;--shadow:0 8px 28px rgba(28,45,80,.07);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:16px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 "Noto Sans Bengali","Kalpurush","SolaimanLipi",system-ui,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
+main{width:min(100%,1240px);margin:0 auto;padding:clamp(10px,2vw,24px)}
+.ban{background:linear-gradient(135deg,#1746b5,#4779ee);color:#fff;border-radius:20px;padding:clamp(18px,3vw,28px);box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden}
+.ban h1{margin:0 0 16px;text-align:center;font-size:clamp(19px,3vw,28px);line-height:1.5;font-weight:700;overflow-wrap:anywhere}
+.ban .r{display:flex;justify-content:space-between;align-items:flex-start;gap:8px 22px;flex-wrap:wrap;padding-top:10px;margin-top:9px;border-top:1px solid rgba(255,255,255,.25);font-size:clamp(13px,1.5vw,15px);line-height:1.65}
+.ban .r span{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:clamp(12px,2vw,18px);margin-bottom:15px;box-shadow:var(--shadow);min-width:0}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tabs button{flex:0 0 auto;min-height:42px;padding:8px 15px;border:1px solid var(--border);border-radius:999px;background:var(--surface-soft);color:var(--text);font-weight:600;white-space:nowrap}
+.tabs button.on{background:var(--primary);border-color:var(--primary);color:#fff}
+.meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+label{display:block;min-width:0;color:var(--muted);font-size:13px;font-weight:600}
+label input{display:block;width:100%;min-width:0;margin-top:5px;min-height:46px}
+input{color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 11px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(36,87,214,.14)}
+input.bad{border-color:var(--danger);background:#fff1f1}
+.row{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.row .sp{flex:1}
+.row button{min-height:44px;padding:9px 14px;border:1px solid var(--border);border-radius:11px;background:var(--surface);color:var(--text);font-weight:600}
+.row button:hover{border-color:var(--primary);color:var(--primary)}
+.row button.p{background:var(--success);border-color:var(--success);color:#fff}
+.row button.d{min-height:36px;color:var(--danger);padding:5px 10px}
+.sc{width:100%;max-height:70vh;overflow:auto;border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:max-content;font-size:14px}
+th,td{padding:8px 7px;text-align:center;white-space:normal;vertical-align:middle;border-bottom:1px solid var(--border)}
+th{position:sticky;top:0;z-index:2;background:#edf2ff;color:#1d4fc4;font-weight:700;font-size:12px;line-height:1.4;min-width:76px;max-width:120px;padding:11px 7px;overflow-wrap:anywhere}
+th:first-child,td:first-child{min-width:54px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:0;z-index:3;background:var(--surface);box-shadow:2px 0 5px rgba(20,40,80,.08);min-width:160px;max-width:220px}
+th:nth-child(2){z-index:4;background:#edf2ff}
+tbody tr:nth-child(even) td{background:var(--surface-soft)}
+tbody tr:nth-child(even) td:nth-child(2){background:#f7f9fd}
+tbody tr:hover td{background:var(--primary-soft)}
+tbody tr:hover td:nth-child(2){background:#edf2ff}
+td input{width:72px;min-height:44px;padding:7px 5px;text-align:center;font-size:16px;font-variant-numeric:tabular-nums;border-radius:9px}
+td input.n{width:100%;min-width:140px;text-align:left;font-size:14px}
+td.t{font-weight:800;color:var(--success);font-variant-numeric:tabular-nums}
+.sig{display:flex;justify-content:space-between;gap:24px;margin:48px 12px 8px}
+.sig div{flex:1;max-width:240px;text-align:center;border-top:1.5px solid var(--text);padding-top:8px;font-weight:600}
+.note{font-size:12px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+@media(max-width:760px){
+  main{padding:10px}
+  .ban{border-radius:15px;padding:17px 14px}
+  .ban h1{font-size:19px;margin-bottom:12px}
+  .ban .r{display:grid;grid-template-columns:1fr;gap:5px;padding-top:8px;margin-top:7px}
+  .ban .r span{flex:auto}
+  .meta{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .card{border-radius:13px;padding:11px}
+  .sc{max-height:72vh}
+  table{font-size:13px}
+  th{font-size:11px;min-width:70px;max-width:88px;padding:10px 5px}
+  th:nth-child(2),td:nth-child(2){min-width:138px;max-width:160px}
+  td input{width:66px;min-height:48px;font-size:16px}
+  td input.n{min-width:128px}
+  .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .row .sp{display:none}
+  .row button{width:100%;min-width:0;font-size:13px;padding:9px 8px}
+  .sig{gap:14px;margin:36px 4px 8px;font-size:12px}
+}
+@media(max-width:390px){
+  .meta{grid-template-columns:1fr 1fr}
+  .ban h1{font-size:17px}
+  .row{grid-template-columns:1fr 1fr}
+  th:nth-child(2),td:nth-child(2){min-width:125px;max-width:145px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media print{
+  @page{size:landscape;margin:10mm}
+  body{background:#fff;color:#000;font-size:10pt}
+  main{max-width:none;padding:0}
+  .noprint,td:last-child,th:last-child{display:none!important}
+  .ban{background:#fff;color:#000;border:1.5px solid #000;box-shadow:none;border-radius:0}
+  .ban .r{border-color:#777}
+  .card{box-shadow:none;border:0;padding:0}
+  .sc{max-height:none;overflow:visible;border:0}
+  table{min-width:0;width:100%;font-size:9pt}
+  th,td{padding:4px;white-space:normal}
+  th{position:static;background:#eee;color:#000}
+  th:nth-child(2),td:nth-child(2){position:static;box-shadow:none}
+  input{border:0;background:none;padding:0;min-height:0}
+  .sig{break-inside:avoid}
+}
+</style></head><body><main>
+<header class="ban"><h1 id="t"></h1><div class="r"><span id="c"></span><span id="s"></span></div><div class="r"><span id="d1"></span><span id="d2"></span></div></header>
+<div class="card noprint"><div class="tabs" id="tabs"></div></div>
+<div class="card noprint"><div class="meta">
+<label>মাসের নাম<input id="i_month" placeholder="যেমন: জানুয়ারি"></label><label>সাল<input id="i_year"></label>
+<label>শ্রেণি<input id="i_cls" placeholder="যেমন: ষষ্ঠ"></label><label>শাখা<input id="i_sec" placeholder="যেমন: ক"></label>
+<label>পরীক্ষা গ্রহণের তারিখ<input id="i_d1" type="date"></label><label>ফলাফল প্রকাশের তারিখ<input id="i_d2" type="date"></label></div></div>
+<div class="card"><div class="sc"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="sig"><div>শ্রেণি শিক্ষকের স্বাক্ষর</div><div>পরিচালকের স্বাক্ষর</div></div>
+<div class="row noprint"><button id="add">+ নতুন শিক্ষার্থী</button><button id="sort">মোট নম্বর অনুযায়ী সাজান ↓</button><span class="sp"></span><button id="pr">প্রিন্ট</button><button id="xl" class="p"></button></div><p class="note noprint" id="msg">মোবাইলে নম্বর লিখতে ঘরে ট্যাপ করুন। Enter বা ↑↓ চাপলে একই কলামে পরের ঘরে যাবে। ডেটা এই ব্রাউজারে সর্বশেষ সংরক্ষণের পর ২ বছর থাকবে। ব্রাউজারের ডেটা মুছে ফেললে তথ্য হারাতে পারে; নিয়মিত এক্সেল ব্যাকআপ রাখুন।</p></div>
+</main>
+<script>
+const SUB=['বাংলা ১','বাংলা ২','ইংরেজি ১','ইংরেজি ২','গণিত','বাওবি','বিজ্ঞান','ইসলাম শিক্ষা'],MX=[100,50,100,50,100,100,100,100],M5=['বাংলা','ইংরেজি','গণিত','বাওবি','বিজ্ঞান'],W=[10,10,10,70];
+const TABS=[{k:'m1',t:'১ম মাসিক মূল্যায়ন',c:M5,x:[50,50,50,25,25]},{k:'s1',t:'১ম সেমিস্টার',c:SUB,x:MX},{k:'m2',t:'২য় মাসিক মূল্যায়ন',c:M5,x:[60,60,60,35,35]},{k:'s2',t:'২য় সেমিস্টার',c:SUB,x:MX},{k:'m3',t:'৩য় মাসিক মূল্যায়ন',c:M5,x:[60,60,60,35,35]},{k:'an',t:'বার্ষিক',c:SUB,x:MX}];
+const NT=TABS.length,NAMES=[...TABS.map(x=>x.t),'চূড়ান্ত'];let L=[{"r": 1, "n": "রূপক রায়", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [89, 49, 81, 38, 68, 93, 83, 100], "s2": [85, 30, 94, 41, 79, 75, 64.5, 91], "an": [null, null, null, null, null, null, null, null]}, {"r": 2, "n": "অহনাফ", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [89, 49, 76, 43, 50, 91, 89, 80], "s2": [83, 45, 78, 38, 74, 91, 71, 76], "an": [null, null, null, null, null, null, null, null]}, {"r": 3, "n": "ওয়ালিদ হাসান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [84, 42, 67, 35, 84, 86, 77, 67], "s2": [90, 40, 80, 44, 100, 90.5, 62, 82], "an": [null, null, null, null, null, null, null, null]}, {"r": 4, "n": "মো আবু বকর", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [87, 43, 83, 40, 46, 87, 85, 69], "s2": [91, 46, 80, 42.5, 100, 87, 81, 65], "an": [null, null, null, null, null, null, null, null]}, {"r": 5, "n": "আব্দুল ওয়াহাব আরব", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [72, 38, 77, 42, 48, 86, 83.5, 85], "s2": [93, 40, 75, 41, 100, 77, 78, 85], "an": [null, null, null, null, null, null, null, null]}, {"r": 6, "n": "ফাহিম রেজা", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [79, 43, 66, 41, 33, 84, 90.5, 74], "s2": [91, 36, 89, 42, 84, 86, 81, 84], "an": [null, null, null, null, null, null, null, null]}, {"r": 7, "n": "লোকনাথ চন্দ্র দাস", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [88, 36, 67, 32, 27, 84, 63.5, 97], "s2": [88, 31.5, 87, 31, 40, 85, 69, 89], "an": [null, null, null, null, null, null, null, null]}, {"r": 8, "n": "মো রাকিবুল হাসান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [83, 36, 68, 37.5, 77, 73, 72.5, 46], "s2": [89, 29, 86, 42, 100, 81, 72, 71], "an": [null, null, null, null, null, null, null, null]}, {"r": 9, "n": "রেদুয়ান আহমেদ আলভী", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [88, 44, 74, 28, 36, 72, 80, 33], "s2": [74, 32, 84, 35, 90, 87, 70, 61], "an": [null, null, null, null, null, null, null, null]}, {"r": 11, "n": "ছোয়াফ সরকার", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [71, 36, 61, 22, 53, 56, 69, 78], "s2": [91, 35, 61, 38, 68, 70, 58, 66], "an": [null, null, null, null, null, null, null, null]}, {"r": 12, "n": "লিখন ইসলাম শোহান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [76, 34, 82, 40, 20, 69, 50, 72], "s2": [89, 38, 85, 45, 94, 86, 76, 74], "an": [null, null, null, null, null, null, null, null]}, {"r": 13, "n": "সায়েম ইসলাম দিহান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [77, 33, 58, 29, 69, 71, 56, 33], "s2": [65, 38, 54, 36, 91, 57, 45, 59], "an": [null, null, null, null, null, null, null, null]}, {"r": 14, "n": "আয়ান ইসলাম ইয়াসিন", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [69, 30, 52, 25, 77, 59, 67, 36], "s2": [60, 20, 51, 28, 94, 62, 54, 49], "an": [null, null, null, null, null, null, null, null]}, {"r": 15, "n": "মাহমুদুর সিদ্দিক শান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [72, 35, 71, 41, 52, 42, 51, 47], "s2": [57, 28, 54, 38, 56, 60, 50, 49], "an": [null, null, null, null, null, null, null, null]}, {"r": 16, "n": "সাফওয়ান আহমেদ", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [52, 26, 72, 28, 79, 59, 56, 39], "s2": [53, 20, 46, 18, 52, 40, 40, 46], "an": [null, null, null, null, null, null, null, null]}, {"r": 18, "n": "রাফান আহমেদ রাফিম", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [72, 17, 56, 16, 64, 51, 48, 44], "s2": [51, 24, 57, 22, 96, 58, 40, 50], "an": [null, null, null, null, null, null, null, null]}, {"r": 19, "n": "আরাব শাহ্", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [76, 27, 58, 28, 23, 43, 40, 52], "s2": [64, 20, 55, 31, 89, 55, 61, 44], "an": [null, null, null, null, null, null, null, null]}, {"r": 21, "n": "আল মুকিত তাসিন", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [75, 26, 40, 23, 18, null, 44, 51], "s2": [66, 29, 57, 33, 40, 58, 35, 47], "an": [null, null, null, null, null, null, null, null]}, {"r": 23, "n": "ইয়াসিন আরাফাত ২", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [48, 41, 22, 22, 22.5, 40, 30, 17], "s2": [50, 20, 40, 24, 56, 59, 40, 45], "an": [null, null, null, null, null, null, null, null]}, {"r": 24, "n": "আদর্শমান অর্ণ দীপ", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [45, 11, 59, 22, 15, 47, 28, 14], "s2": [20, 6, 62, 22, 43, 30, 14, 40], "an": [null, null, null, null, null, null, null, null]}, {"r": 25, "n": "জায়েদ ইবনে সাদ", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [58, 16, 28, 10, 28, 45, 26, 23], "s2": [24, 20, 27, 13, 40, 22, 9, 40], "an": [null, null, null, null, null, null, null, null]}, {"r": 26, "n": "জারিফ", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [38, 2, 33, null, 23, null, null, null], "s2": [36, 20, 34, 25, 41, 0, 11, 35], "an": [null, null, null, null, null, null, null, null]}, {"r": "", "n": "ইয়াসিন আরাফাত ১", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [null, null, 72, null, 52, 76, 70, 33], "s2": [null, null, null, null, null, null, null, null], "an": [null, null, null, null, null, null, null, null]}, {"r": "", "n": "ফাইয়াজ রহমান", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [68, 18, 73, 24, 35, 60, 81, 36], "s2": [null, null, null, null, null, null, null, null], "an": [null, null, null, null, null, null, null, null]}, {"r": "", "n": "ইয়ামিন", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [58, 13, 23, 15, 48, 42, 35, 42], "s2": [null, null, null, null, null, null, null, null], "an": [null, null, null, null, null, null, null, null]}, {"r": "", "n": "ওমর ফারুক", "m1": [null, null, null, null, null], "m2": [null, null, null, null, null], "m3": [null, null, null, null, null], "s1": [74, 24, 57, 26, 43, 94, 82.5, 54], "s2": [null, null, null, null, null, null, null, null], "an": [null, null, null, null, null, null, null, null]}],tab=0,G={year:'২০২৬',cls:'',sec:''},MT=NAMES.map(()=>({month:'',d1:'',d2:''}));
+const STORAGE_KEY='res26b',META_KEY='res26meta2',RETENTION_MS=2*365*24*60*60*1000;
+let savedMeta=null;
+try{
+  const metaRaw=localStorage.getItem(META_KEY);
+  savedMeta=metaRaw?JSON.parse(metaRaw):null;
+  if(savedMeta&&savedMeta.expiresAt&&Date.now()>savedMeta.expiresAt){
+    localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(META_KEY);
+    savedMeta=null;
+  }
+  const x=localStorage.getItem(STORAGE_KEY)||localStorage.getItem('res26');
+  if(x){const p=JSON.parse(x);if(Array.isArray(p)&&p.length)L=p}
+  const m2=savedMeta;
+  if(m2&&m2.G&&m2.MT&&m2.MT.length===NT+1){G=m2.G;MT=m2.MT}
+  else{const m=JSON.parse(localStorage.getItem('res26meta')||'null');if(m&&m.G&&m.MT&&m.MT.length===NT+1){G=m.G;[0,2,4,1,3,5,6].forEach((n,o)=>MT[n]=m.MT[o])}}
+}catch(e){}
+L.forEach(s=>TABS.forEach(T=>{if(!Array.isArray(s[T.k])||s[T.k].length!==T.c.length)s[T.k]=Array(T.c.length).fill(null)}));
+const $=i=>document.getElementById(i),bn=n=>n.toLocaleString('bn-BD',{maximumFractionDigits:2,minimumFractionDigits:0}),R2=v=>Math.round(v*100)/100,toBn=s=>String(s).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]);
+const save=()=>{try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(L));
+  localStorage.setItem(META_KEY,JSON.stringify({G,MT,savedAt:Date.now(),expiresAt:Date.now()+RETENTION_MS}));
+}catch(e){$('msg').textContent='ডেটা সংরক্ষণ করা যায়নি। ব্রাউজারের স্টোরেজ পূর্ণ থাকতে পারে। অনুগ্রহ করে এক্সেল ব্যাকআপ ডাউনলোড করুন।'}};
+const tot=a=>a.every(v=>typeof v==='number')?a.reduce((x,y)=>x+y,0):null,sm=a=>a.every(v=>v!==null)?a.reduce((x,y)=>x+y,0):null;
+function calc(s){const t=[sm([tot(s.m1),tot(s.m2),tot(s.m3)]),tot(s.s1),tot(s.s2),tot(s.an)];const p=t.map((v,i)=>v===null?null:v/700*W[i]);return{t,p,all:p.every(v=>v!==null)?p.reduce((x,y)=>x+y,0):null}}
+const rank=a=>a.map(v=>v===null?null:1+a.filter(o=>o!==null&&o>v).length);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const fd=d=>d?d.split('-').reverse().map(toBn).join('/'):'………',dots=v=>v||'……';
+function lines(i){const m=MT[i];return{t:NAMES[i]+' পরীক্ষার ফলাফল '+dots(m.month)+' - '+dots(G.year),c:'শ্রেণি - '+dots(G.cls),s:'শাখাঃ '+dots(G.sec),d1:'পরীক্ষা গ্রহণের তারিখঃ '+fd(m.d1),d2:'ফলাফল প্রকাশের তারিখঃ '+fd(m.d2)}}
+function banner(){const l=lines(tab);['t','c','s','d1','d2'].forEach(k=>$(k).textContent=l[k]);document.title=l.t}
+function metaIn(){const m=MT[tab];$('i_month').value=m.month;$('i_d1').value=m.d1;$('i_d2').value=m.d2;$('i_year').value=G.year;$('i_cls').value=G.cls;$('i_sec').value=G.sec}
+[['i_month',v=>MT[tab].month=v],['i_d1',v=>MT[tab].d1=v],['i_d2',v=>MT[tab].d2=v],['i_year',v=>G.year=v],['i_cls',v=>G.cls=v],['i_sec',v=>G.sec=v]].forEach(([id,f])=>$(id).oninput=e=>{f(e.target.value);save();banner()});
+function tabs(){$('tabs').innerHTML='';NAMES.forEach((t,i)=>{const b=el('button',i===tab?'on':'',i===NT?'চূড়ান্ত ফলাফল':t);b.onclick=()=>{tab=i;tabs();metaIn();banner();draw()};$('tabs').append(b)})}
+function head(cols){$('th').innerHTML='';const tr=el('tr');cols.forEach(c=>tr.append(el('th','',c)));$('th').append(tr)}
+function txt(v,cls,fn){const i=el('input',cls);i.value=v;i.oninput=()=>{fn(i.value);save()};return i}
+function draw(){const tb=$('tb');tb.innerHTML='';const fin=tab===NT;$('add').style.display=fin?'none':'';
+$('xl').textContent=fin?'সব পরীক্ষা ও চূড়ান্ত ফলাফল — এক্সেল':'এই পরীক্ষার ক্লাস ফলাফল — এক্সেল';
+if(!fin){const T=TABS[tab],MTt=T.x.reduce((a,b)=>a+b,0);head(['ক্রম','নাম',...T.c.map((c,i)=>c+' ('+bn(T.x[i])+')'),'মোট /'+bn(MTt),'']);
+L.forEach((s,ri)=>{const tr=el('tr'),a=s[T.k],td0=el('td'),td1=el('td','l'),tt=el('td','t');
+td0.textContent=bn(ri+1);td1.append(txt(s.n,'n',v=>s.n=v));tr.append(td0,td1);
+const upd=()=>{const v=tot(a);tt.textContent=v===null?'—':bn(v)};
+T.c.forEach((c,ci)=>{const td=el('td'),i=el('input'),bad=()=>i.classList.toggle('bad',a[ci]!==null&&(a[ci]>T.x[ci]||a[ci]<0));i.inputMode='decimal';i.type='text';i.autocomplete='off';i.setAttribute('aria-label',s.n+' - '+c);i.value=a[ci]??'';i.dataset.c=ci;i.dataset.r=ri;
+i.oninput=()=>{const v=i.value.trim().replace(/,/g,'.').replace(/[০-৯]/g,d=>'০১২৩৪৫৬৭৮৯'.indexOf(d));a[ci]=v===''||isNaN(v)?null:+v;bad();upd();save()};
+i.onkeydown=e=>{const d=e.key==='Enter'||e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0;if(d){const n=document.querySelector('input[data-r="'+(ri+d)+'"][data-c="'+ci+'"]');if(n){e.preventDefault();n.focus();n.select()}}};
+bad();td.append(i);tr.append(td)});
+upd();const d=el('td'),b=el('button','d','✕');b.title='মুছুন';b.onclick=()=>{if(b.dataset.s!=='1'){b.dataset.s='1';b.textContent='নিশ্চিত?';setTimeout(()=>{b.dataset.s='';b.textContent='✕'},3000);return}if(L.length<2)return;L.splice(ri,1);save();draw()};d.append(b);tr.append(tt,d);tb.append(tr)})}
+else{head(['ক্রম','নাম','মাসিক ১০%','১ম সেমি. ১০%','২য় সেমি. ১০%','বার্ষিক ৭০%','সর্বমোট /১০০','মেধাক্রম']);const r=rank(L.map(s=>calc(s).all));
+L.forEach((s,i)=>{const c=calc(s),tr=el('tr');[bn(i+1),s.n,...c.p.map(v=>v===null?'—':bn(R2(v))),c.all===null?'—':bn(R2(c.all)),r[i]?bn(r[i]):'—'].forEach((v,j)=>tr.append(el('td',j===1?'l':j===6?'t':'',v)));tb.append(tr)})}}
+$('add').onclick=()=>{const s={r:'',n:'নতুন শিক্ষার্থী'};TABS.forEach(T=>s[T.k]=Array(T.c.length).fill(null));L.push(s);save();draw()};
+$('sort').onclick=()=>{
+  const score=s=>tab===NT?calc(s).all:tot(s[TABS[tab].k]);
+  L=L.map((s,i)=>({s,i,v:score(s)})).sort((a,b)=>{
+    if(a.v===null&&b.v===null)return a.i-b.i;
+    if(a.v===null)return 1;
+    if(b.v===null)return -1;
+    return b.v-a.v||a.i-b.i;
+  }).map((x,i)=>{x.s.r=i+1;return x.s});
+  save();draw();
+  $('msg').textContent='মোট নম্বর অনুযায়ী বেশি থেকে কম সাজানো হয়েছে। নতুন ক্রম অনুযায়ী রোল নম্বর ও এক্সেল ফাইল আপডেট হয়েছে।';
+};
+$('pr').onclick=()=>window.print();
+const F=(f,v)=>({t:v===null||v===''||v===undefined?'s':'n',f,v:v===null||v===undefined?'':v});
+const col=XLSX.utils.encode_col,SN=T=>T.t.replace(/ /g,'-'),nm=T=>"'"+SN(T)+"'!";
+const hdr=i=>{const l=lines(i);return[[l.t],[l.c+'        '+l.s],[l.d1+'        '+l.d2]]};
+function exam(T,i){const n=T.c.length,last=5+L.length,tc=col(2+n),tv=L.map(s=>tot(s[T.k])),rk=rank(tv),a=[...hdr(i),['','পূর্ণমান',...T.x,T.x.reduce((p,q)=>p+q,0)],['ক্রম','নাম',...T.c,'মোট','মেধাক্রম']];
+L.forEach((s,k)=>{const r=6+k;a.push([k+1,s.n,...s[T.k],F(`IF(COUNT(C${r}:${col(1+n)}${r})=${n},SUM(C${r}:${col(1+n)}${r}),"")`,tv[k]),F(`IF(${tc}${r}="","",RANK(${tc}${r},${tc}$6:${tc}$${last}))`,rk[k])])});
+a.push([],[],['','শ্রেণি শিক্ষকের স্বাক্ষর',...Array(n).fill(''),'পরিচালকের স্বাক্ষর']);const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=[{wch:7},{wch:26},...Array(n+2).fill({wch:12})];return w}
+function final(){const n=L.length,rk=rank(L.map(s=>calc(s).all)),a=[...hdr(NT),['','পূর্ণমান',null,700,null,700,null,700,null,700],['','ওজন (%)',null,10,null,10,null,10,null,70],['ক্রম','নাম','মাসিক মোট','মাসিক ১০%','১ম সেমি. মোট','১ম সেমি. ১০%','২য় সেমি. মোট','২য় সেমি. ১০%','বার্ষিক মোট','বার্ষিক ৭০%','সর্বমোট /১০০','মেধাক্রম']];
+L.forEach((s,k)=>{const r=7+k,e=6+k,c=calc(s),x=c.t,p=c.p,tcl=i=>nm(TABS[i])+col(2+TABS[i].c.length)+e,mt=[0,2,4].map(tcl).join(',');
+a.push([F(nm(TABS[0])+'A'+e,k+1),F(nm(TABS[0])+'B'+e,s.n),F(`IF(COUNT(${mt})=3,SUM(${mt}),"")`,x[0]),F(`IF(C${r}="","",C${r}/700*D$5)`,p[0]),F(tcl(1),x[1]),F(`IF(E${r}="","",E${r}/700*F$5)`,p[1]),F(tcl(3),x[2]),F(`IF(G${r}="","",G${r}/700*H$5)`,p[2]),F(tcl(5),x[3]),F(`IF(I${r}="","",I${r}/700*J$5)`,p[3]),F(`IF(COUNT(D${r},F${r},H${r},J${r})=4,SUM(D${r},F${r},H${r},J${r}),"")`,c.all),F(`IF(K${r}="","",RANK(K${r},$K$7:$K$${6+n}))`,rk[k])])});
+a.push([],[],['','শ্রেণি শিক্ষকের স্বাক্ষর',...Array(8).fill(''),'পরিচালকের স্বাক্ষর']);const w=XLSX.utils.aoa_to_sheet(a);w['!cols']=[{wch:7},{wch:26},...Array(10).fill({wch:13})];return w}
+async function dl(name,wb){const m=$('msg');if(typeof XLSX==='undefined'){m.textContent='এক্সেল লাইব্রেরি লোড হয়নি; ইন্টারনেট সংযোগ দিয়ে পেজটি আবার খুলুন।';return}
+const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+try{if(window.claude&&claude.use){const d=await claude.use('downloads');if(d){await d.save({filename:name,data:buf});m.textContent='ফাইল প্রস্তুত: '+name;return}}}catch(e){if(e&&e.code==='declined'){m.textContent='ডাউনলোড বাতিল হয়েছে।';return}}
+const u=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000);m.textContent='ফাইল প্রস্তুত: '+name}
+$('xl').onclick=()=>{const wb=XLSX.utils.book_new();if(tab<NT){XLSX.utils.book_append_sheet(wb,exam(TABS[tab],tab),SN(TABS[tab]));dl('class-result-'+TABS[tab].k+'.xlsx',wb)}else{TABS.forEach((T,i)=>XLSX.utils.book_append_sheet(wb,exam(T,i),SN(T)));XLSX.utils.book_append_sheet(wb,final(),'চূড়ান্ত-ফলাফল');dl('class-final-result.xlsx',wb)}};
+tabs();metaIn();banner();draw();
+</script></body></html>
